@@ -193,10 +193,10 @@ read webmindecision
 
 if [[ $webmindecision =~ (J|j|Y|y) ]]
   then
-echo 'deb https://download.webmin.com/download/repository sarge contrib' | sudo tee /etc/apt/sources.list.d/100-webmin.list
-cd ../root
-wget http://www.webmin.com/jcameron-key.asc
-sudo apt-key add jcameron-key.asc 
+# Webmin repository with the official setup script over https (signing key via https, signed-by)
+wget -q -O /tmp/webmin-setup-repo.sh https://raw.githubusercontent.com/webmin/webmin/master/webmin-setup-repo.sh
+sudo sh /tmp/webmin-setup-repo.sh --force
+rm -f /tmp/webmin-setup-repo.sh
 sudo apt update
 sudo apt install webmin -y
 elif [[ $webmindecision =~ (n) ]]
@@ -248,8 +248,9 @@ force_turbo=1
 core_freq=250
 EOT'
 
-sudo wget -q -O - https://www.pivccu.de/piVCCU/public.key | sudo apt-key add -
-sudo bash -c 'echo "deb https://www.pivccu.de/piVCCU stable main" > /etc/apt/sources.list.d/pivccu.list'
+# signing key only for this repository (signed-by), apt-key is deprecated
+wget -q -O - https://www.pivccu.de/piVCCU/public.key | sudo gpg --dearmor --yes -o /usr/share/keyrings/pivccu.gpg
+sudo bash -c 'echo "deb [signed-by=/usr/share/keyrings/pivccu.gpg] https://www.pivccu.de/piVCCU stable main" > /etc/apt/sources.list.d/pivccu.list'
 sudo apt update
 sudo apt -y install build-essential bison flex libssl-dev
 sudo apt -y install raspberrypi-kernel-headers pivccu-modules-dkms
